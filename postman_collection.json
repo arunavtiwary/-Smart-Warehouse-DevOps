@@ -1,0 +1,31 @@
+{
+  "info": {
+    "name": "Smart Warehouse API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [{ "key": "base", "value": "http://localhost:8080" }],
+  "item": [
+    {
+      "name": "1 Health check",
+      "request": { "method": "GET", "url": "{{base}}/health" },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript",
+        "exec": ["pm.test('Status is 200', function () { pm.response.to.have.status(200); });"] } }]
+    },
+    {
+      "name": "2 Login",
+      "request": { "method": "POST",
+        "body": { "mode": "urlencoded", "urlencoded": [
+          { "key": "username", "value": "admin" },
+          { "key": "password", "value": "admin123" } ] },
+        "url": "{{base}}/login" },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript",
+        "exec": ["pm.test('Login works', function () { pm.response.to.have.status(200); });"] } }]
+    },
+    {
+      "name": "3 Get products",
+      "request": { "method": "GET", "url": "{{base}}/api/products" },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript",
+        "exec": ["pm.test('Returns a list', function () { pm.expect(pm.response.json()).to.be.an('array'); });"] } }]
+    }
+  ]
+}
