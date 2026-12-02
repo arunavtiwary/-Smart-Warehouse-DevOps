@@ -1,0 +1,43 @@
+version: "3.8"
+services:
+  backend:
+    image: YOUR_DOCKERHUB_USERNAME/smart-warehouse:latest
+    environment:
+      SECRET_KEY: CHANGE_ME
+      ADMIN_PASSWORD: CHANGE_ME
+      DATABASE_URL: mysql+pymysql://warehouse:CHANGE_ME@mysql:3306/warehouse
+    networks: [warehouse_overlay]
+    deploy:
+      replicas: 2
+      restart_policy:
+        condition: on-failure
+  nginx:
+    image: nginx:1.27-alpine
+    ports:
+      - "8080:80"
+    configs:
+      - source: nginx_conf
+        target: /etc/nginx/conf.d/default.conf
+    networks: [warehouse_overlay]
+    deploy:
+      replicas: 1
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: warehouse
+      MYSQL_USER: warehouse
+      MYSQL_PASSWORD: CHANGE_ME
+      MYSQL_ROOT_PASSWORD: CHANGE_ROOT_ME
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks: [warehouse_overlay]
+    deploy:
+      replicas: 1
+volumes:
+  mysql_data:
+networks:
+  warehouse_overlay:
+    driver: overlay
+configs:
+  nginx_conf:
+    file: ./nginx/default.conf
