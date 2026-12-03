@@ -49,3 +49,4 @@ The local Docker Compose stack is the primary demonstrable deployment. Jenkins a
 
 ## Security warning
 This is a student practical demonstration, not production-ready. Change all default passwords, use a strong secret, store credentials in Jenkins/AWS secret stores, enable HTTPS, CSRF protection, rate limiting, backups and least-privilege IAM before real deployment.
+
