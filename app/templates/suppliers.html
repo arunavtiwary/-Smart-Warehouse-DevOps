@@ -1,2 +1,76 @@
-{% extends "base.html" %}{% block content %}<h1>Supplier Management</h1><section class="panel"><h2>Add supplier</h2><form method="post" class="grid"><div><label>Name</label><input name="name" required></div><div><label>Contact</label><input name="contact"></div><div><label>Email</label><input name="email" type="email"></div><div class="end"><button class="primary">Add supplier</button></div></form></section>
-<section class="panel"><h2>Supplier directory</h2><table><tr><th>Name</th><th>Contact</th><th>Email</th></tr>{% for s in suppliers %}<tr><td>{{ s.name }}</td><td>{{ s.contact }}</td><td>{{ s.email }}</td></tr>{% else %}<tr><td colspan="3">No suppliers added.</td></tr>{% endfor %}</table></section>{% endblock %}
+{% extends "base.html" %}
+{% block title %}Suppliers · Smart Warehouse{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Supplier Management</h1>
+    <p class="muted">Manage approved vendors and procurement contacts</p>
+  </div>
+</div>
+
+<section class="panel">
+  <div class="panel-header">
+    <h2>Add supplier</h2>
+  </div>
+  <form method="post" class="grid">
+    <div class="field">
+      <label for="sup-name">Supplier name</label>
+      <input id="sup-name" name="name" required placeholder="e.g. Apex Packaging Co.">
+    </div>
+    <div class="field">
+      <label for="sup-contact">Contact number</label>
+      <input id="sup-contact" name="contact" placeholder="e.g. +91 98765 43210">
+    </div>
+    <div class="field">
+      <label for="sup-email">Email address</label>
+      <input id="sup-email" name="email" type="email" placeholder="orders@supplier.com">
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="primary">Add supplier</button>
+    </div>
+  </form>
+</section>
+
+<section class="panel">
+  <div class="panel-header">
+    <div class="panel-title-group">
+      <h2>Supplier directory</h2>
+      <span class="count-badge">{{ suppliers|length }}</span>
+    </div>
+  </div>
+
+  {% if suppliers %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Contact</th>
+          <th>Email</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in suppliers %}
+        <tr>
+          <td><strong>{{ s.name }}</strong></td>
+          <td>{{ s.contact or '—' }}</td>
+          <td>
+            {% if s.email %}
+              <a href="mailto:{{ s.email }}">{{ s.email }}</a>
+            {% else %}
+              —
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <p>No suppliers added yet.</p>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

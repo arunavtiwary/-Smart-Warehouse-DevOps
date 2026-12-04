@@ -1,3 +1,155 @@
-{% extends "base.html" %}{% block content %}<h1>Product Management</h1><p class="muted">Maintain product records and reorder thresholds.</p>
-<section class="panel"><h2>Add product</h2><form method="post" class="grid"><div><label>Product name</label><input name="name" required></div><div><label>SKU</label><input name="sku" required></div><div><label>Category</label><input name="category"></div><div><label>Opening quantity</label><input type="number" min="0" name="quantity" value="0"></div><div><label>Minimum stock</label><input type="number" min="0" name="min_stock" value="5"></div><div><label>Unit price (₹)</label><input type="number" min="0" step=".01" name="unit_price" value="0"></div><div class="end"><button class="primary">Add product</button></div></form></section>
-<section class="panel"><h2>Product list</h2><input id="search" placeholder="Search products..."><table><tr><th>Name</th><th>SKU</th><th>Category</th><th>Qty</th><th>Min</th><th>Price</th><th>Delete</th></tr>{% for p in products %}<tr><td>{{ p.name }}</td><td>{{ p.sku }}</td><td>{{ p.category }}</td><td>{{ p.quantity }}</td><td>{{ p.min_stock }}</td><td>₹{{ '%.2f'|format(p.unit_price) }}</td><td><form method="post" action="{{ url_for('main.delete_product',pid=p.id) }}"><button class="danger small">Delete</button></form></td></tr>{% endfor %}</table></section>{% endblock %}
+{% extends "base.html" %}
+{% block title %}Products · Smart Warehouse{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Product Management</h1>
+    <p class="muted">Maintain product records, pricing, and minimum reorder thresholds</p>
+  </div>
+</div>
+
+<section class="panel">
+  <div class="panel-header">
+    <h2>Add product</h2>
+  </div>
+  <form method="post" class="grid">
+    <div class="field">
+      <label for="add-name">Product name</label>
+      <input id="add-name" name="name" required placeholder="e.g. Pine Wooden Pallet">
+    </div>
+    <div class="field">
+      <label for="add-sku">SKU</label>
+      <input id="add-sku" name="sku" required placeholder="e.g. PAL-004">
+    </div>
+    <div class="field">
+      <label for="add-category">Category</label>
+      <input id="add-category" name="category" placeholder="e.g. Packaging">
+    </div>
+    <div class="field">
+      <label for="add-qty">Opening quantity</label>
+      <input id="add-qty" type="number" min="0" name="quantity" value="0">
+    </div>
+    <div class="field">
+      <label for="add-min">Minimum stock</label>
+      <input id="add-min" type="number" min="0" name="min_stock" value="5">
+    </div>
+    <div class="field">
+      <label for="add-price">Unit price (&#8377;)</label>
+      <input id="add-price" type="number" min="0" step=".01" name="unit_price" value="0">
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="primary">Add product</button>
+    </div>
+  </form>
+</section>
+
+<section class="panel">
+  <div class="panel-header">
+    <div class="panel-title-group">
+      <h2>Product list</h2>
+      <span id="product-count" class="count-badge">{{ products|length }}</span>
+    </div>
+    <div class="search-box">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="11" cy="11" r="8"/>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+      </svg>
+      <input id="search" type="search" placeholder="Search by name, SKU, or category...">
+    </div>
+  </div>
+
+  {% if products %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>SKU</th>
+          <th>Category</th>
+          <th class="num">Qty</th>
+          <th class="num">Min</th>
+          <th class="num">Price</th>
+          <th>Status</th>
+          <th class="num">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in products %}
+        <tr data-product-row class="{% if p.is_low_stock %}row-low{% endif %}">
+          <td><strong>{{ p.name }}</strong></td>
+          <td><span class="mono-code">{{ p.sku }}</span></td>
+          <td>{{ p.category or '—' }}</td>
+          <td class="num {% if p.is_low_stock %}red{% endif %}">{{ p.quantity }}</td>
+          <td class="num">{{ p.min_stock }}</td>
+          <td class="num">&#8377;{{ '%.2f'|format(p.unit_price) }}</td>
+          <td>
+            {% if p.is_low_stock %}
+              <span class="pill warning">Low stock</span>
+            {% else %}
+              <span class="pill in">In stock</span>
+            {% endif %}
+          </td>
+          <td>
+            <div class="actions-cell">
+              <button
+                type="button"
+                class="btn-secondary small"
+                data-edit-product
+                data-edit-url="{{ url_for('main.edit_product', pid=p.id) }}"
+                data-name="{{ p.name }}"
+                data-category="{{ p.category }}"
+                data-min-stock="{{ p.min_stock }}"
+                data-unit-price="{{ p.unit_price }}"
+              >Edit</button>
+              <form class="inline-form" method="post" action="{{ url_for('main.delete_product', pid=p.id) }}">
+                <button type="submit" class="danger small">Delete</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+        <tr id="no-search-results" style="display: none;">
+          <td colspan="8" class="empty-state">No products match your search.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <p>No products added yet. Use the form above to add your first SKU.</p>
+  </div>
+  {% endif %}
+</section>
+
+<div id="edit-modal" class="modal-backdrop" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="edit-modal-title">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h2 id="edit-modal-title">Edit product</h2>
+      <button type="button" class="modal-close" data-close-modal aria-label="Close">&times;</button>
+    </div>
+    <form id="edit-product-form" method="post" class="grid grid-2">
+      <div class="field field-wide">
+        <label for="edit-name">Product name</label>
+        <input id="edit-name" name="name" required>
+      </div>
+      <div class="field field-wide">
+        <label for="edit-category">Category</label>
+        <input id="edit-category" name="category">
+      </div>
+      <div class="field">
+        <label for="edit-min-stock">Minimum stock</label>
+        <input id="edit-min-stock" type="number" min="0" name="min_stock" required>
+      </div>
+      <div class="field">
+        <label for="edit-unit-price">Unit price (&#8377;)</label>
+        <input id="edit-unit-price" type="number" min="0" step=".01" name="unit_price" required>
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn-secondary" data-close-modal>Cancel</button>
+        <button type="submit" class="primary">Save changes</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

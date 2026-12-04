@@ -1,6 +1,169 @@
-{% extends "base.html" %}{% block content %}
-<div class="heading"><div><h1>Warehouse Dashboard</h1><p class="muted">Overview of inventory and warehouse activity</p></div><a class="button primary" href="{{ url_for('main.stock') }}">+ Stock movement</a></div>
-<div class="stats"><div class="stat"><span>Product types</span><b>{{ products|length }}</b></div><div class="stat"><span>Total units</span><b>{{ total_units }}</b></div><div class="stat"><span>Low-stock alerts</span><b>{{ low|length }}</b></div><div class="stat"><span>Suppliers</span><b>{{ supplier_count }}</b></div></div>
-<section class="panel"><h2>Low-stock alerts</h2>{% if low %}<table><tr><th>Product</th><th>SKU</th><th>Available</th><th>Minimum</th><th>Status</th></tr>{% for p in low %}<tr><td>{{ p.name }}</td><td>{{ p.sku }}</td><td class="red">{{ p.quantity }}</td><td>{{ p.min_stock }}</td><td><span class="pill warning">Restock required</span></td></tr>{% endfor %}</table>{% else %}<p class="muted">No low-stock products.</p>{% endif %}</section>
-<section class="panel"><h2>Recent transactions</h2>{% if recent %}<table><tr><th>Date</th><th>Product</th><th>Type</th><th>Quantity</th><th>Note</th></tr>{% for t in recent %}<tr><td>{{ t.created_at.strftime('%d-%m-%Y %H:%M') }}</td><td>{{ t.product.name }}</td><td><span class="pill {{ t.transaction_type|lower }}">{{ t.transaction_type }}</span></td><td>{{ t.quantity }}</td><td>{{ t.note }}</td></tr>{% endfor %}</table>{% else %}<p class="muted">No stock transactions recorded yet.</p>{% endif %}</section>
+{% extends "base.html" %}
+{% block title %}Dashboard · Smart Warehouse{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Warehouse Dashboard</h1>
+    <p class="muted">Live overview of inventory levels, alerts, and recent stock movements</p>
+  </div>
+  <a class="button primary" href="{{ url_for('main.stock') }}">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <line x1="12" y1="5" x2="12" y2="19"/>
+      <line x1="5" y1="12" x2="19" y2="12"/>
+    </svg>
+    Record stock movement
+  </a>
+</div>
+
+<div class="stats">
+  <div class="stat">
+    <div>
+      <span class="stat-label">Product types</span>
+      <b class="stat-value">{{ products|length }}</b>
+      <span class="stat-sub">Active SKUs tracked</span>
+    </div>
+    <span class="stat-icon" aria-hidden="true">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/>
+        <path d="m3.3 7 8.7 5 8.7-5"/>
+        <path d="M12 22V12"/>
+      </svg>
+    </span>
+  </div>
+
+  <div class="stat">
+    <div>
+      <span class="stat-label">Total units</span>
+      <b class="stat-value">{{ total_units }}</b>
+      <span class="stat-sub">Units in warehouse</span>
+    </div>
+    <span class="stat-icon" aria-hidden="true">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="2" y="7" width="20" height="14" rx="2"/>
+        <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
+      </svg>
+    </span>
+  </div>
+
+  <div class="stat {% if low|length > 0 %}stat-warning{% else %}stat-ok{% endif %}">
+    <div>
+      <span class="stat-label">Low-stock alerts</span>
+      <b class="stat-value">{{ low|length }}</b>
+      <span class="stat-sub">{% if low|length > 0 %}Needs restocking{% else %}All thresholds met{% endif %}</span>
+    </div>
+    <span class="stat-icon" aria-hidden="true">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>
+        <line x1="12" y1="9" x2="12" y2="13"/>
+        <line x1="12" y1="17" x2="12.01" y2="17"/>
+      </svg>
+    </span>
+  </div>
+
+  <div class="stat">
+    <div>
+      <span class="stat-label">Suppliers</span>
+      <b class="stat-value">{{ supplier_count }}</b>
+      <span class="stat-sub">Registered vendors</span>
+    </div>
+    <span class="stat-icon" aria-hidden="true">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+        <circle cx="9" cy="7" r="4"/>
+        <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+        <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+      </svg>
+    </span>
+  </div>
+</div>
+
+<section class="panel">
+  <div class="panel-header">
+    <div class="panel-title-group">
+      <h2>Low-stock alerts</h2>
+      <span class="count-badge">{{ low|length }}</span>
+    </div>
+    <a class="btn-secondary" href="{{ url_for('main.products') }}">Manage products</a>
+  </div>
+
+  {% if low %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Product</th>
+          <th>SKU</th>
+          <th class="num">Available</th>
+          <th class="num">Minimum</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in low %}
+        <tr class="row-low">
+          <td><strong>{{ p.name }}</strong></td>
+          <td><span class="mono-code">{{ p.sku }}</span></td>
+          <td class="num red">{{ p.quantity }}</td>
+          <td class="num">{{ p.min_stock }}</td>
+          <td><span class="pill warning">Restock required</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+      <polyline points="22 4 12 14.01 9 11.01"/>
+    </svg>
+    <p>No low-stock products. All items are above their minimum thresholds.</p>
+  </div>
+  {% endif %}
+</section>
+
+<section class="panel">
+  <div class="panel-header">
+    <div class="panel-title-group">
+      <h2>Recent transactions</h2>
+      <span class="count-badge">{{ recent|length }}</span>
+    </div>
+    <a class="btn-secondary" href="{{ url_for('main.stock') }}">View all history</a>
+  </div>
+
+  {% if recent %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Product</th>
+          <th>Type</th>
+          <th class="num">Quantity</th>
+          <th>Note</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for t in recent %}
+        <tr>
+          <td>{{ t.created_at.strftime('%d-%m-%Y %H:%M') }}</td>
+          <td><strong>{{ t.product.name }}</strong></td>
+          <td><span class="pill {{ t.transaction_type|lower }}">{{ t.transaction_type }}</span></td>
+          <td class="num">{{ t.quantity }}</td>
+          <td>{{ t.note or '—' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+    </svg>
+    <p>No stock transactions recorded yet.</p>
+  </div>
+  {% endif %}
+</section>
 {% endblock %}

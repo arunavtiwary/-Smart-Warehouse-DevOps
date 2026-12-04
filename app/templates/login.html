@@ -1,3 +1,41 @@
-{% extends "base.html" %}{% block content %}<section class="login panel"><div class="logo">▦</div><h1>Warehouse Login</h1><p class="muted">Sign in to manage your inventory</p>
-<form method="post"><label>Username</label><input name="username" required value="admin"><label>Password</label><input name="password" type="password" required placeholder="Enter password"><button class="primary">Sign in</button></form>
-<p class="hint">Initial demo account: admin / admin123 (change before real deployment)</p></section>{% endblock %}
+{% extends "base.html" %}
+{% block title %}Login · Smart Warehouse{% endblock %}
+
+{% block content %}
+<section class="login panel">
+  <div class="login-brand">
+    <div class="logo" aria-hidden="true">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/>
+        <path d="m3.3 7 8.7 5 8.7-5"/>
+        <path d="M12 22V12"/>
+      </svg>
+    </div>
+    <div>
+      <h1>Warehouse Login</h1>
+      <p class="muted">Sign in to manage your inventory</p>
+    </div>
+  </div>
+
+  <form method="post">
+    <div class="field">
+      <label for="username-input">Username</label>
+      <input id="username-input" name="username" required value="admin" autocomplete="username" placeholder="Enter username">
+    </div>
+
+    <div class="field">
+      <label for="password-input">Password</label>
+      <div class="password-wrap">
+        <input id="password-input" name="password" type="password" required autocomplete="current-password" placeholder="Enter password">
+        <button type="button" id="toggle-password" class="password-toggle" aria-label="Toggle password visibility">Show</button>
+      </div>
+    </div>
+
+    <button type="submit" class="primary">Sign in to Dashboard</button>
+  </form>
+
+  <div class="demo-box">
+    <strong>Demo credentials:</strong> <code>admin</code> / <code>admin123</code> (change before production deployment)
+  </div>
+</section>
+{% endblock %}
