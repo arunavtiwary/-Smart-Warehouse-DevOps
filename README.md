@@ -45,7 +45,7 @@ Login, dashboard, product add/list/delete, supplier directory, purchase orders, 
 - `docs/`: report, architecture, workflow, Linux commands, viva concepts and demo checklist.
 
 ## Important implementation status
-The local Docker Compose stack is the primary demonstrable deployment. Jenkins and cloud files are templates that need your own Git provider, Jenkins server, Docker registry and AWS account/credentials. No AWS resource is created by merely having these files. S3 upload functionality and actual CloudWatch alarm provisioning are future integration tasks. The test suite uses SQLite in-memory for isolated tests; the main Docker deployment uses MySQL.
+Implemented and tested: the Flask application, MySQL, Docker Compose (Flask, MySQL and Nginx with load balancing), a Jenkins CI/CD pipeline that builds automatically on GitHub changes and pushes to Docker Hub, Docker Swarm on AWS EC2, S3 document upload through an IAM role, an Amazon RDS MySQL database, an Amazon ECS (Fargate) service, and a CloudWatch CPU alarm with an SNS email alert. Prometheus and Grafana were not implemented.
 
 ## Security warning
 This is a student practical demonstration, not production-ready. Change all default passwords, use a strong secret, store credentials in Jenkins/AWS secret stores, enable HTTPS, CSRF protection, rate limiting, backups and least-privilege IAM before real deployment.
