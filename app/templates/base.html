@@ -70,22 +70,14 @@
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
           <span>Reports &amp; CSV</span>
         </a>
-        <a class="side-link {% if request.endpoint == 'main.audit' %}active{% endif %}" href="{{ url_for('main.audit') }}">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-          <span>Audit Log</span>
-        </a>
 
-        <div class="nav-section">Workspace</div>
         {% if current_user.is_admin %}
+        <div class="nav-section">Workspace</div>
         <a class="side-link {% if request.endpoint == 'main.users' %}active{% endif %}" href="{{ url_for('main.users') }}">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg>
           <span>Team &amp; Roles</span>
         </a>
         {% endif %}
-        <a class="side-link {% if request.endpoint == 'main.api_docs' %}active{% endif %}" href="{{ url_for('main.api_docs') }}">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
-          <span>REST API</span>
-        </a>
       </nav>
 
       <div class="sidebar-footer">
@@ -142,7 +134,7 @@
       </main>
 
       <footer class="site-footer">
-        Smart Warehouse &amp; Inventory Management System &middot; DevOps Practical Project
+        Smart Warehouse &amp; Inventory Management System
       </footer>
     </div>
   </div>

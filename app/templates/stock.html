@@ -5,7 +5,7 @@
 <div class="page-header">
   <div>
     <h1>Stock Management</h1>
-    <p class="muted">Record incoming shipments and outgoing dispatches with full user audit trail</p>
+    <p class="muted">Record incoming shipments and outgoing dispatches</p>
   </div>
 </div>
 
@@ -52,7 +52,6 @@
       <h2>Transaction history</h2>
       <span class="count-badge">{{ history|length }}</span>
     </div>
-    <a class="btn-secondary" href="{{ url_for('main.audit') }}">Full audit log</a>
   </div>
 
   {% if history %}

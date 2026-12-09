@@ -28,3 +28,7 @@
 - Added `scripts/backup_mysql_s3.sh` for automated `mysqldump` + gzip backups to AWS S3 with cron instructions.
 - Expanded test suite to 27 tests across `tests/conftest.py`, `tests/test_inventory.py`, `tests/test_auth_roles.py`, and `tests/test_routes_api.py`.
 - Updated `.gitignore`, `.dockerignore`, `.flake8`, `postman_collection.json`, and `README.md`.
+
+## UI Cleanup
+- Removed the `REST API` and `Audit Log` sections/routes (`audit.html`, `api_docs.html`, `/audit`, `/api-docs`) from the web interface.
+- Removed DevOps, Docker, AWS/S3, and SMTP terminology from all user-facing templates and flash messages so the UI reads as a standard business inventory application.

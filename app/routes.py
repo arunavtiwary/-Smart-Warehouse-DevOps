@@ -24,7 +24,7 @@ from flask_login import current_user, login_required
 from werkzeug.utils import secure_filename
 
 from .extensions import db
-from .models import AuditLog, Product, PurchaseOrder, StockTransaction, Supplier, User
+from .models import Product, PurchaseOrder, StockTransaction, Supplier, User
 from .notifications import smtp_configured
 from .services import InventoryService
 
@@ -572,9 +572,9 @@ def documents():
                     organization_id=org_id,
                 )
                 db.session.commit()
-                flash(f"Uploaded {safe_name} to S3 bucket {bucket}.", "success")
+                flash(f"Uploaded {safe_name}.", "success")
             except Exception as exc:
-                flash(f"S3 upload failed: {exc}", "error")
+                flash(f"Upload failed: {exc}", "error")
         else:
             dest = os.path.join(_local_docs_dir(), safe_name)
             uploaded.save(dest)
@@ -601,7 +601,7 @@ def documents():
                     "modified": obj["LastModified"].strftime("%d-%m-%Y %H:%M"),
                 })
         except Exception as exc:
-            flash(f"Could not list S3 objects: {exc}", "error")
+            flash(f"Could not list documents: {exc}", "error")
     else:
         docs_dir = _local_docs_dir()
         for entry in sorted(os.scandir(docs_dir), key=lambda e: e.stat().st_mtime, reverse=True):
@@ -676,7 +676,7 @@ def delete_document():
                 organization_id=org_id,
             )
             db.session.commit()
-            flash(f"Deleted {safe_key} from S3.", "success")
+            flash(f"Deleted {safe_key}.", "success")
         except Exception as exc:
             flash(f"Delete failed: {exc}", "error")
     else:
@@ -806,18 +806,6 @@ def import_products_csv():
     return redirect(url_for("main.reports"))
 
 
-@main.route("/audit")
-@login_required
-def audit():
-    logs = (
-        AuditLog.query.filter_by(organization_id=_org_id())
-        .order_by(AuditLog.id.desc())
-        .limit(100)
-        .all()
-    )
-    return render_template("audit.html", logs=logs)
-
-
 @main.route("/users", methods=["GET", "POST"])
 @login_required
 @role_required("admin")
@@ -892,21 +880,6 @@ def update_user_role(uid):
     db.session.commit()
     flash(f"Updated {target.username} to {new_role}.", "success")
     return redirect(url_for("main.users"))
-
-
-@main.route("/api-docs")
-@login_required
-def api_docs():
-    token = current_user.ensure_api_token()
-    return render_template("api_docs.html", api_token=token)
-
-
-@main.route("/api-docs/regenerate-token", methods=["POST"])
-@login_required
-def regenerate_token():
-    current_user.regenerate_api_token()
-    flash("API token regenerated.", "success")
-    return redirect(url_for("main.api_docs"))
 
 
 @main.route("/health")

@@ -89,11 +89,11 @@
     </div>
     {% if smtp_enabled %}
     <div class="status-banner configured">
-      <span>SMTP alerts are <strong>enabled</strong>. Low-stock alerts email configured recipients automatically.</span>
+      <span>Email alerts are <strong>enabled</strong>. Low-stock alerts notify your team automatically.</span>
     </div>
     {% else %}
     <div class="status-banner configured">
-      <span>SMTP email alerts are <strong>optional / not configured</strong>. Set <code>SMTP_HOST</code>, <code>SMTP_PORT</code>, <code>SMTP_USER</code>, <code>SMTP_PASSWORD</code>, and <code>ALERT_TO_EMAIL</code> to enable.</span>
+      <span>Email alerts are currently <strong>disabled</strong> for this workspace.</span>
     </div>
     {% endif %}
   </section>
