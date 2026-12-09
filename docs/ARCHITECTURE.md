@@ -3,15 +3,15 @@
 ```mermaid
 flowchart TD
     U[Warehouse User] --> N[Nginx Reverse Proxy]
-    N --> A[Flask Application]
-    A --> DB[(MySQL Database)]
-    A --> S3[AWS S3 - Optional product documents]
-    G[GitHub Repository] --> J[Jenkins CI Pipeline]
-    J --> T[Automated Tests]
+    N --> A[Flask + Gunicorn Replicas]
+    A --> DB[(MySQL 8 Database)]
+    A --> S3[AWS S3 - Optional Document & Image Storage]
+    G[GitHub Repository] --> J[Jenkins CI/CD Pipeline]
+    J --> T[Lint & Automated Tests]
     T --> D[Docker Image Build]
-    D --> H[Docker Hub / Amazon ECR]
-    H --> C[Docker Swarm or AWS ECS]
-    C --> CW[CloudWatch Logs and Metrics]
+    D --> H[Docker Hub]
+    H --> C[AWS EC2 Docker Swarm]
+    C --> CW[AWS CloudWatch Logs and Metrics]
 ```
 
-The local demonstrator uses Docker Compose with Flask, MySQL and Nginx. Docker Swarm and ECS are separate deployment targets, not two orchestrators running the same service simultaneously.
+Local development runs via Docker Compose (`db`, `backend`, `nginx`), while production runs on AWS EC2 using Docker Swarm (`warehouse` stack).

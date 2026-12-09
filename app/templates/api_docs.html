@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}REST API · Smart Warehouse{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>REST API &amp; Token Auth</h1>
+    <p class="muted">Programmatic JSON endpoints secured with Bearer API tokens</p>
+  </div>
+</div>
+
+<section class="panel">
+  <div class="panel-header">
+    <h2>Your API Token</h2>
+    <form method="post" action="{{ url_for('main.regenerate_token') }}" class="inline-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="btn-secondary small">Regenerate Token</button>
+    </form>
+  </div>
+  <p class="muted" style="margin-bottom: 10px;">Send this token in the <code>Authorization: Bearer &lt;token&gt;</code> or <code>X-API-Token</code> header.</p>
+  <div class="status-banner configured">
+    <code id="api-token-value" style="word-break: break-all;">{{ api_token }}</code>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="panel-header">
+    <h2>Available Endpoints</h2>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Method</th>
+          <th>Endpoint</th>
+          <th>Access</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="pill in">POST</span></td>
+          <td><span class="mono-code">/api/token</span></td>
+          <td>Public (JSON credentials)</td>
+          <td>Exchange <code>{"username","password"}</code> for an API token</td>
+        </tr>
+        <tr>
+          <td><span class="pill neutral">GET</span></td>
+          <td><span class="mono-code">/api/products</span></td>
+          <td>Any role</td>
+          <td>List organization products (supports <code>?q=</code> &amp; <code>?category=</code>)</td>
+        </tr>
+        <tr>
+          <td><span class="pill in">POST</span></td>
+          <td><span class="mono-code">/api/products</span></td>
+          <td>admin, staff</td>
+          <td>Create a new product via JSON</td>
+        </tr>
+        <tr>
+          <td><span class="pill neutral">GET</span></td>
+          <td><span class="mono-code">/api/products/&lt;id&gt;</span></td>
+          <td>Any role</td>
+          <td>Get details for a single product</td>
+        </tr>
+        <tr>
+          <td><span class="pill in">POST</span></td>
+          <td><span class="mono-code">/api/stock</span></td>
+          <td>admin, staff</td>
+          <td>Record IN/OUT movement (<code>product_id</code>, <code>transaction_type</code>, <code>quantity</code>)</td>
+        </tr>
+        <tr>
+          <td><span class="pill neutral">GET</span></td>
+          <td><span class="mono-code">/api/orders</span></td>
+          <td>Any role</td>
+          <td>List organization purchase orders</td>
+        </tr>
+        <tr>
+          <td><span class="pill neutral">GET</span></td>
+          <td><span class="mono-code">/api/reports/summary</span></td>
+          <td>Any role</td>
+          <td>JSON summary of SKUs, total units, and low-stock count</td>
+        </tr>
+        <tr>
+          <td><span class="pill neutral">GET</span></td>
+          <td><span class="mono-code">/health</span></td>
+          <td>Public</td>
+          <td>Container and reverse proxy health check</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

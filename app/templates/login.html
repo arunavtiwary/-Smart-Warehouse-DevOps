@@ -17,10 +17,19 @@
     </div>
   </div>
 
+  {% if rate_limit_error %}
+  <div class="flash error" role="alert">
+    <div class="flash-body">
+      <span>Too many login attempts. Please wait a minute and try again.</span>
+    </div>
+  </div>
+  {% endif %}
+
   <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <div class="field">
       <label for="username-input">Username</label>
-      <input id="username-input" name="username" required value="admin" autocomplete="username" placeholder="Enter username">
+      <input id="username-input" name="username" required autocomplete="username" placeholder="Enter username">
     </div>
 
     <div class="field">
@@ -33,5 +42,9 @@
 
     <button type="submit" class="primary">Sign in to Dashboard</button>
   </form>
+
+  <p class="hint" style="text-align:center;">
+    New organization? <a href="{{ url_for('auth.register') }}">Create an account</a>
+  </p>
 </section>
 {% endblock %}

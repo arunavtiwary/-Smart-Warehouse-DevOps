@@ -22,8 +22,8 @@ Continuous Integration frequently merges code and runs automated checks. Continu
 ## Docker
 An image is a packaged template; a container is a running instance of an image. A volume persists data beyond a container lifecycle. A Docker network allows containers to communicate.
 
-## Docker Compose vs Swarm vs ECS
-Compose runs a multi-container application on one Docker host, mainly for local development. Swarm provides Docker-native orchestration across a cluster. ECS is AWS-managed container orchestration. Swarm and ECS are alternative deployment targets in this project.
+## Docker Compose vs Swarm
+Compose runs a multi-container application on one Docker host, mainly for local development. Swarm provides Docker-native orchestration across a cluster with replicated services, healthchecks, and rolling updates on AWS EC2.
 
 ## Nginx
 Nginx acts as a reverse proxy: it accepts browser requests and forwards them to the Flask backend.

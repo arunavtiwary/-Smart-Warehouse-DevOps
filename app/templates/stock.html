@@ -5,15 +5,17 @@
 <div class="page-header">
   <div>
     <h1>Stock Management</h1>
-    <p class="muted">Record incoming shipments and outgoing dispatches</p>
+    <p class="muted">Record incoming shipments and outgoing dispatches with full user audit trail</p>
   </div>
 </div>
 
+{% if current_user.can_write %}
 <section class="panel">
   <div class="panel-header">
     <h2>Record stock movement</h2>
   </div>
   <form method="post" class="grid grid-2">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <div class="field">
       <label for="stock-product">Product</label>
       <select id="stock-product" name="product_id" required>
@@ -42,6 +44,7 @@
     </div>
   </form>
 </section>
+{% endif %}
 
 <section class="panel">
   <div class="panel-header">
@@ -49,6 +52,7 @@
       <h2>Transaction history</h2>
       <span class="count-badge">{{ history|length }}</span>
     </div>
+    <a class="btn-secondary" href="{{ url_for('main.audit') }}">Full audit log</a>
   </div>
 
   {% if history %}
@@ -60,6 +64,7 @@
           <th>Product</th>
           <th>Type</th>
           <th class="num">Quantity</th>
+          <th>Performed By</th>
           <th>Note</th>
         </tr>
       </thead>
@@ -70,6 +75,7 @@
           <td><strong>{{ t.product.name }}</strong></td>
           <td><span class="pill {{ t.transaction_type|lower }}">{{ t.transaction_type }}</span></td>
           <td class="num">{{ t.quantity }}</td>
+          <td>{{ t.performed_by.username if t.performed_by else 'system' }}</td>
           <td>{{ t.note or '—' }}</td>
         </tr>
         {% endfor %}

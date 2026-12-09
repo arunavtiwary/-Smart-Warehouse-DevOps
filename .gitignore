@@ -1,8 +1,28 @@
+# Python & testing
+__pycache__/
+*.py[cod]
+*$py.class
 .venv/
 venv/
-__pycache__/
 .pytest_cache/
-*.pyc
+.coverage
+coverage.xml
+htmlcov/
+
+# Environment & local secrets
 .env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Local database & uploads
 instance/
 *.db
+*.sqlite3
+
+# Editors & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

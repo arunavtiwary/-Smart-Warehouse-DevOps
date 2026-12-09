@@ -7,6 +7,7 @@
     <h1>Warehouse Dashboard</h1>
     <p class="muted">Live overview of inventory levels, alerts, and recent stock movements</p>
   </div>
+  {% if current_user.can_write %}
   <a class="button primary" href="{{ url_for('main.stock') }}">
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <line x1="12" y1="5" x2="12" y2="19"/>
@@ -14,6 +15,7 @@
     </svg>
     Record stock movement
   </a>
+  {% endif %}
 </div>
 
 <div class="stats">
@@ -63,9 +65,9 @@
 
   <div class="stat">
     <div>
-      <span class="stat-label">Suppliers</span>
+      <span class="stat-label">Suppliers &amp; POs</span>
       <b class="stat-value">{{ supplier_count }}</b>
-      <span class="stat-sub">Registered vendors</span>
+      <span class="stat-sub">{{ pending_orders }} pending order(s)</span>
     </div>
     <span class="stat-icon" aria-hidden="true">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -76,6 +78,28 @@
       </svg>
     </span>
   </div>
+</div>
+
+<div class="grid grid-2">
+  <section class="panel">
+    <div class="panel-header">
+      <h2>Top Stock Levels</h2>
+      <a class="btn-secondary small" href="{{ url_for('main.reports') }}">Full reports</a>
+    </div>
+    <div class="chart-box">
+      <canvas id="dashStockChart"></canvas>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-header">
+      <h2>7-Day Movement Trends</h2>
+      <a class="btn-secondary small" href="{{ url_for('main.stock') }}">Stock log</a>
+    </div>
+    <div class="chart-box">
+      <canvas id="dashTrendChart"></canvas>
+    </div>
+  </section>
 </div>
 
 <section class="panel">
@@ -114,10 +138,6 @@
   </div>
   {% else %}
   <div class="empty-state">
-    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
-      <polyline points="22 4 12 14.01 9 11.01"/>
-    </svg>
     <p>No low-stock products. All items are above their minimum thresholds.</p>
   </div>
   {% endif %}
@@ -141,6 +161,7 @@
           <th>Product</th>
           <th>Type</th>
           <th class="num">Quantity</th>
+          <th>By</th>
           <th>Note</th>
         </tr>
       </thead>
@@ -151,6 +172,7 @@
           <td><strong>{{ t.product.name }}</strong></td>
           <td><span class="pill {{ t.transaction_type|lower }}">{{ t.transaction_type }}</span></td>
           <td class="num">{{ t.quantity }}</td>
+          <td>{{ t.performed_by.username if t.performed_by else 'system' }}</td>
           <td>{{ t.note or '—' }}</td>
         </tr>
         {% endfor %}
@@ -159,11 +181,18 @@
   </div>
   {% else %}
   <div class="empty-state">
-    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
-    </svg>
     <p>No stock transactions recorded yet.</p>
   </div>
   {% endif %}
 </section>
+
+<script id="dashboard-chart-data" type="application/json">
+{{ {
+  "topLabels": chart_top_labels,
+  "topValues": chart_top_values,
+  "trendLabels": chart_trends.labels,
+  "trendIn": chart_trends.in_series,
+  "trendOut": chart_trends.out_series
+}|tojson }}
+</script>
 {% endblock %}

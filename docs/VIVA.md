@@ -56,8 +56,8 @@ The MySQL named volume keeps database files when the database container is recre
 **18. What is Docker Swarm?**  
 A Docker-native container orchestration mode that manages services and replicas across a cluster of Docker nodes.
 
-**19. What is ECS?**  
-Amazon Elastic Container Service is AWS's managed container orchestration service. In this project, ECS is an alternative cloud deployment target to self-managed Docker Swarm.
+**19. Why use Docker Swarm over single-host Compose?**  
+Docker Swarm orchestrates replicated services, rolling updates, and overlay networking across nodes, whereas Compose runs a single-host development stack.
 
 **20. What is Nginx doing?**  
 It acts as a reverse proxy, accepting incoming HTTP requests and forwarding them to the Flask backend service.
@@ -65,11 +65,11 @@ It acts as a reverse proxy, accepting incoming HTTP requests and forwarding them
 **21. What is AWS EC2?**  
 A virtual server service used to run workloads such as a Jenkins server or a self-managed web host.
 
-**22. What is AWS RDS?**  
-A managed relational database service. The application can connect to an RDS MySQL endpoint through its DATABASE_URL configuration.
+**22. How is MySQL deployed in this project?**  
+MySQL 8 runs as a containerized database service (`db` in Compose and `mysql` in Docker Swarm) backed by a persistent Docker named volume (`mysql_data`).
 
 **23. What is AWS S3?**  
-Object storage. The optional Documents page uses boto3 to upload warehouse documents to a configured private S3 bucket.
+Object storage. The Documents page uses boto3 to list, upload, download (via presigned URLs), and delete warehouse documents in a configured private S3 bucket (with a local storage fallback when unconfigured).
 
 **24. What is CloudWatch?**  
 An AWS monitoring service for collecting metrics and logs, creating dashboards and triggering alarms.
@@ -80,8 +80,8 @@ An alarm watches a metric against a threshold for a specified number of evaluati
 **26. What is a composite alarm?**  
 An alarm that combines the states of other alarms using logical rules such as AND or OR.
 
-**27. What is the difference between Compose, Swarm and ECS?**  
-Compose runs multi-container applications, commonly on one host. Swarm orchestrates containers across Docker nodes. ECS is an AWS-managed orchestration platform.
+**27. What is the difference between Compose and Swarm?**  
+Compose runs multi-container applications on one host for local development. Swarm orchestrates replicated services across Docker nodes with rolling updates and automatic rollback.
 
 **28. What is a reverse proxy?**  
 A server that receives client requests and forwards them to one or more backend servers. It can centralise routing and support load balancing.
@@ -90,7 +90,7 @@ A server that receives client requests and forwards them to one or more backend 
 The included pytest tests check stock-in, stock-out and prevention of stock-out beyond available quantity. Browser checks cover the UI and CRUD workflows.
 
 **30. What are the current limitations?**  
-A real Jenkins server, AWS infrastructure, ECS service, RDS instance, S3 bucket and CloudWatch alarms require account setup and deployment. The project includes configuration and runbooks but those resources must not be claimed as deployed until verified.
+SMTP email alerts and AWS S3/CloudWatch integration require environment/IAM configuration in the deployment environment. Monitoring uses CloudWatch and `/health` probes rather than Prometheus/Grafana.
 
 ## Demonstration script
 1. Login as admin.
@@ -102,4 +102,4 @@ A real Jenkins server, AWS infrastructure, ECS service, RDS instance, S3 bucket 
 7. Add a supplier and purchase order.
 8. Open the S3 Documents page and explain that upload becomes active when a private bucket and AWS IAM role are configured.
 9. Show Docker Compose services and logs.
-10. Show the Jenkinsfile, Swarm stack, ECS task definition and CloudWatch configuration files.
+10. Show the Jenkinsfile, Swarm stack, and CloudWatch configuration files.

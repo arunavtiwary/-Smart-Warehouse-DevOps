@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}Reports & CSV · Smart Warehouse{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Reports &amp; Analytics</h1>
+    <p class="muted">Stock levels, low-stock distribution, movement trends, and CSV import/export</p>
+  </div>
+  <a class="button primary" href="{{ url_for('main.export_products_csv') }}">Export Products CSV</a>
+</div>
+
+<div class="stats">
+  <div class="stat">
+    <div>
+      <span class="stat-label">Tracked SKUs</span>
+      <b class="stat-value">{{ products|length }}</b>
+    </div>
+  </div>
+  <div class="stat stat-ok">
+    <div>
+      <span class="stat-label">Healthy Stock</span>
+      <b class="stat-value">{{ healthy_count }}</b>
+    </div>
+  </div>
+  <div class="stat {% if low_count > 0 %}stat-warning{% else %}stat-ok{% endif %}">
+    <div>
+      <span class="stat-label">Low Stock SKUs</span>
+      <b class="stat-value">{{ low_count }}</b>
+    </div>
+  </div>
+  <div class="stat">
+    <div>
+      <span class="stat-label">Inventory Value</span>
+      <b class="stat-value">&#8377;{{ '%.0f'|format(total_value) }}</b>
+    </div>
+  </div>
+</div>
+
+<div class="grid grid-2">
+  <section class="panel">
+    <div class="panel-header">
+      <h2>Stock Levels by Product</h2>
+    </div>
+    <div class="chart-box">
+      <canvas id="stockLevelsChart"></canvas>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-header">
+      <h2>Healthy vs Low Stock</h2>
+    </div>
+    <div class="chart-box">
+      <canvas id="lowStockChart"></canvas>
+    </div>
+  </section>
+</div>
+
+<section class="panel">
+  <div class="panel-header">
+    <h2>7-Day Stock Movement Trends (IN vs OUT)</h2>
+  </div>
+  <div class="chart-box">
+    <canvas id="movementTrendsChart"></canvas>
+  </div>
+</section>
+
+<div class="grid grid-2">
+  {% if current_user.can_write %}
+  <section class="panel">
+    <div class="panel-header">
+      <h2>Import Products from CSV</h2>
+    </div>
+    <p class="muted" style="margin-bottom: 14px;">Expected columns: <code>name,sku,category,quantity,min_stock,unit_price</code></p>
+    <form method="post" action="{{ url_for('main.import_products_csv') }}" enctype="multipart/form-data">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="field" style="margin-bottom: 12px;">
+        <input type="file" name="csv_file" accept=".csv" required>
+      </div>
+      <button type="submit" class="primary">Import CSV</button>
+    </form>
+  </section>
+  {% endif %}
+
+  <section class="panel">
+    <div class="panel-header">
+      <h2>Email Alert Configuration</h2>
+    </div>
+    {% if smtp_enabled %}
+    <div class="status-banner configured">
+      <span>SMTP alerts are <strong>enabled</strong>. Low-stock alerts email configured recipients automatically.</span>
+    </div>
+    {% else %}
+    <div class="status-banner configured">
+      <span>SMTP email alerts are <strong>optional / not configured</strong>. Set <code>SMTP_HOST</code>, <code>SMTP_PORT</code>, <code>SMTP_USER</code>, <code>SMTP_PASSWORD</code>, and <code>ALERT_TO_EMAIL</code> to enable.</span>
+    </div>
+    {% endif %}
+  </section>
+</div>
+
+<script id="reports-chart-data" type="application/json">
+{{ {
+  "productLabels": products[:10]|map(attribute='name')|list,
+  "productQuantities": products[:10]|map(attribute='quantity')|list,
+  "productMins": products[:10]|map(attribute='min_stock')|list,
+  "healthyCount": healthy_count,
+  "lowCount": low_count,
+  "trendLabels": trends.labels,
+  "trendIn": trends.in_series,
+  "trendOut": trends.out_series
+}|tojson }}
+</script>
+{% endblock %}

@@ -1,17 +1,18 @@
 {% extends "base.html" %}
-{% block title %}S3 Documents · Smart Warehouse{% endblock %}
+{% block title %}Documents · Smart Warehouse{% endblock %}
 
 {% block content %}
 <div class="page-header">
   <div>
     <h1>Document Storage</h1>
-    <p class="muted">Optional AWS S3 integration for invoices, manifests, and warehouse documents</p>
+    <p class="muted">Upload, list, and download invoices, manifests, and warehouse documents</p>
   </div>
 </div>
 
+{% if current_user.can_write %}
 <section class="panel">
   <div class="panel-header">
-    <h2>Upload document to S3</h2>
+    <h2>Upload document</h2>
   </div>
 
   {% if bucket %}
@@ -20,20 +21,21 @@
       <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
       <polyline points="22 4 12 14.01 9 11.01"/>
     </svg>
-    <span>Configured bucket: <strong>{{ bucket }}</strong></span>
+    <span>AWS S3 connected: <strong>{{ bucket }}</strong> (downloads use time-limited presigned URLs)</span>
   </div>
   {% else %}
-  <div class="status-banner unconfigured">
+  <div class="status-banner configured">
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <circle cx="12" cy="12" r="10"/>
       <line x1="12" y1="8" x2="12" y2="12"/>
       <line x1="12" y1="16" x2="12.01" y2="16"/>
     </svg>
-    <span><strong>S3_BUCKET</strong> is not configured. Set <code>S3_BUCKET</code> and <code>AWS_REGION</code> in the environment before uploading.</span>
+    <span>Local document storage active. Set <code>S3_BUCKET</code> and <code>AWS_REGION</code> to use AWS S3.</span>
   </div>
   {% endif %}
 
   <form method="post" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <label for="document-input">Select file</label>
     <div id="upload-zone" class="upload-zone">
       <input id="document-input" type="file" name="document" required>
@@ -45,7 +47,57 @@
       <p id="document-filename" class="upload-zone-title">Click to browse or drop a file here</p>
       <p class="upload-zone-sub">PDFs, spreadsheets, images, or packing slips</p>
     </div>
-    <button type="submit" class="primary">Upload to S3</button>
+    <button type="submit" class="primary">Upload document</button>
   </form>
+</section>
+{% endif %}
+
+<section class="panel">
+  <div class="panel-header">
+    <div class="panel-title-group">
+      <h2>Stored documents</h2>
+      <span class="count-badge">{{ files|length }}</span>
+    </div>
+  </div>
+
+  {% if files %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Filename</th>
+          <th class="num">Size (KB)</th>
+          <th>Last Modified</th>
+          <th class="num">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for f in files %}
+        <tr>
+          <td><strong>{{ f.name }}</strong></td>
+          <td class="num">{{ f.size_kb }}</td>
+          <td>{{ f.modified }}</td>
+          <td>
+            <div class="actions-cell">
+              <a class="btn-secondary small" href="{{ url_for('main.download_document', key=f.key) }}">Download</a>
+              {% if current_user.is_admin %}
+              <form class="inline-form" method="post" action="{{ url_for('main.delete_document') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="key" value="{{ f.key }}">
+                <button type="submit" class="danger small">Delete</button>
+              </form>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <p>No documents uploaded yet.</p>
+  </div>
+  {% endif %}
 </section>
 {% endblock %}

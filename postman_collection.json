@@ -3,7 +3,10 @@
     "name": "Smart Warehouse API",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
-  "variable": [{ "key": "base", "value": "http://localhost:8080" }],
+  "variable": [
+    { "key": "base", "value": "http://localhost:8080" },
+    { "key": "api_token", "value": "" }
+  ],
   "item": [
     {
       "name": "1 Health check",
@@ -12,20 +15,36 @@
         "exec": ["pm.test('Status is 200', function () { pm.response.to.have.status(200); });"] } }]
     },
     {
-      "name": "2 Login",
-      "request": { "method": "POST",
-        "body": { "mode": "urlencoded", "urlencoded": [
-          { "key": "username", "value": "admin" },
-          { "key": "password", "value": "admin123" } ] },
-        "url": "{{base}}/login" },
+      "name": "2 Issue API token",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"username\": \"admin\", \"password\": \"admin123\"}" },
+        "url": "{{base}}/api/token"
+      },
       "event": [{ "listen": "test", "script": { "type": "text/javascript",
-        "exec": ["pm.test('Login works', function () { pm.response.to.have.status(200); });"] } }]
+        "exec": [
+          "pm.test('Token issued', function () { pm.response.to.have.status(200); });",
+          "pm.collectionVariables.set('api_token', pm.response.json().token);"
+        ] } }]
     },
     {
       "name": "3 Get products",
-      "request": { "method": "GET", "url": "{{base}}/api/products" },
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{api_token}}" }],
+        "url": "{{base}}/api/products"
+      },
       "event": [{ "listen": "test", "script": { "type": "text/javascript",
         "exec": ["pm.test('Returns a list', function () { pm.expect(pm.response.json()).to.be.an('array'); });"] } }]
+    },
+    {
+      "name": "4 Get report summary",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{api_token}}" }],
+        "url": "{{base}}/api/reports/summary"
+      }
     }
   ]
 }

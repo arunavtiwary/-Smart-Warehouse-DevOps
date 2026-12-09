@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Register · Smart Warehouse{% endblock %}
+
+{% block content %}
+<section class="login panel">
+  <div class="login-brand">
+    <div class="logo" aria-hidden="true">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/>
+        <path d="m3.3 7 8.7 5 8.7-5"/>
+        <path d="M12 22V12"/>
+      </svg>
+    </div>
+    <div>
+      <h1>Create Workspace</h1>
+      <p class="muted">Register a new organization account</p>
+    </div>
+  </div>
+
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="field">
+      <label for="org-input">Organization Name</label>
+      <input id="org-input" name="organization_name" required placeholder="e.g. North Logistics Pvt Ltd">
+    </div>
+    <div class="field">
+      <label for="reg-username">Username</label>
+      <input id="reg-username" name="username" required autocomplete="username" placeholder="Choose username">
+    </div>
+    <div class="field">
+      <label for="reg-email">Email (for optional low-stock alerts)</label>
+      <input id="reg-email" name="email" type="email" autocomplete="email" placeholder="ops@company.com">
+    </div>
+    <div class="field">
+      <label for="reg-role">Role</label>
+      <select id="reg-role" name="role">
+        <option value="admin">Admin (Full access &amp; team management)</option>
+        <option value="staff">Staff (Inventory, orders &amp; documents)</option>
+        <option value="viewer">Viewer (Read-only)</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="password-input">Password</label>
+      <div class="password-wrap">
+        <input id="password-input" name="password" type="password" minlength="6" required autocomplete="new-password" placeholder="Minimum 6 characters">
+        <button type="button" id="toggle-password" class="password-toggle" aria-label="Toggle password visibility">Show</button>
+      </div>
+    </div>
+
+    <button type="submit" class="primary">Create Account</button>
+  </form>
+
+  <p class="hint" style="text-align:center;">
+    Already have an account? <a href="{{ url_for('auth.login') }}">Sign in</a>
+  </p>
+</section>
+{% endblock %}

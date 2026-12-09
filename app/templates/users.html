@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Team & Roles · Smart Warehouse{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Team &amp; Roles</h1>
+    <p class="muted">Manage users and role-based access control within {{ current_user.organization.name if current_user.organization else 'your organization' }}</p>
+  </div>
+</div>
+
+<section class="panel">
+  <div class="panel-header">
+    <h2>Add team member</h2>
+  </div>
+  <form method="post" class="grid grid-2">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="field">
+      <label for="u-name">Username</label>
+      <input id="u-name" name="username" required placeholder="e.g. priya_staff">
+    </div>
+    <div class="field">
+      <label for="u-email">Email (optional)</label>
+      <input id="u-email" name="email" type="email" placeholder="priya@warehouse.com">
+    </div>
+    <div class="field">
+      <label for="u-pass">Password</label>
+      <input id="u-pass" name="password" type="password" minlength="6" required placeholder="Minimum 6 characters">
+    </div>
+    <div class="field">
+      <label for="u-role">Role</label>
+      <select id="u-role" name="role">
+        <option value="staff">Staff (Add/edit products, stock, PO receive)</option>
+        <option value="viewer">Viewer (Read-only)</option>
+        <option value="admin">Admin (Full access + delete + approve + users)</option>
+      </select>
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="primary">Add User</button>
+    </div>
+  </form>
+</section>
+
+<section class="panel">
+  <div class="panel-header">
+    <div class="panel-title-group">
+      <h2>Organization members</h2>
+      <span class="count-badge">{{ team|length }}</span>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Username</th>
+          <th>Email</th>
+          <th>Current Role</th>
+          <th class="num">Update Role</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for member in team %}
+        <tr>
+          <td><strong>{{ member.username }}</strong> {% if member.id == current_user.id %}<span class="pill neutral">You</span>{% endif %}</td>
+          <td>{{ member.email or '—' }}</td>
+          <td><span class="pill {% if member.role == 'admin' %}in{% elif member.role == 'staff' %}warning{% else %}neutral{% endif %}">{{ member.role|upper }}</span></td>
+          <td>
+            <form class="actions-cell" method="post" action="{{ url_for('main.update_user_role', uid=member.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <select name="role" aria-label="Role for {{ member.username }}" style="width:auto; padding:5px 8px; font-size:12px;">
+                <option value="admin" {% if member.role == 'admin' %}selected{% endif %}>admin</option>
+                <option value="staff" {% if member.role == 'staff' %}selected{% endif %}>staff</option>
+                <option value="viewer" {% if member.role == 'viewer' %}selected{% endif %}>viewer</option>
+              </select>
+              <button type="submit" class="btn-secondary small">Save</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

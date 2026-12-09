@@ -32,10 +32,9 @@ A small warehouse needs a simple system to maintain product and supplier details
 | Docker Compose | Local multi-container environment |
 | Docker Swarm | Container orchestration configuration |
 | Nginx | Reverse proxy |
-| AWS EC2 / ECS | Cloud compute and container deployment targets |
-| AWS RDS | Managed MySQL target |
-| AWS S3 / boto3 | Optional warehouse document upload |
-| CloudWatch | Logs, metrics and alarms configuration |
+| AWS EC2 | Cloud compute host running Docker Swarm |
+| AWS S3 / boto3 | Warehouse documents and database backups |
+| CloudWatch | EC2 logs, metrics, and alarms |
 | Postman | Manual API testing |
 
 ## 5. Functional Modules
@@ -60,7 +59,7 @@ A basic purchase order register records supplier, item description, quantity and
 ## 6. System Architecture
 The local deployment uses Nginx as a reverse proxy in front of the Flask application. Flask connects to MySQL. Docker Compose starts the application, database and Nginx in a private Docker network. A named volume persists MySQL data.
 
-The Jenkinsfile describes checkout, dependency installation, unit tests, Docker image build and Docker Hub push stages. Docker Swarm and AWS ECS configurations are provided as alternative orchestration/deployment targets.
+The Jenkinsfile describes checkout, linting, dependency installation, unit tests, Docker image build, smoke testing, Docker Hub push, and EC2 Swarm rolling deployment stages.
 
 ## 7. Database Design
 - User: id, username, password_hash.
@@ -78,8 +77,8 @@ Relationship: One product can have many stock transactions. Each transaction ref
 4. Automated tests validate inventory logic.
 5. Jenkins builds a Docker image.
 6. On the main branch, Jenkins can authenticate to Docker Hub using stored Jenkins credentials and push the image.
-7. The image can be deployed to Docker Swarm or AWS ECS.
-8. CloudWatch can collect application logs and infrastructure metrics.
+7. The image is deployed to AWS EC2 Docker Swarm (`warehouse_backend`).
+8. CloudWatch collects EC2 logs and infrastructure metrics.
 
 ## 9. Testing
 Automated tests cover stock-in quantity updates, stock-out quantity updates and rejection of stock-out when stock is insufficient. Additional manual tests should cover login, product creation, supplier creation, order creation and browser navigation.
@@ -89,9 +88,9 @@ Automated tests cover stock-in quantity updates, stock-out quantity updates and 
 |---|---|---|
 | I | Python basics, data structures, functions, OOP, networking | Flask code, model classes, InventoryService, HTTP routes |
 | II | MVP, SDLC, Agile, DevOps, CALMS, Linux | MVP modules, workflow documentation, Linux command guide |
-| III | AWS, EC2, S3, RDS, Jenkins, CI/CD, CloudWatch | ECS task definition, CloudWatch agent config, Jenkinsfile, AWS deployment guide |
+| III | AWS, EC2, S3, Jenkins, CI/CD, CloudWatch | Jenkinsfile, S3 integration, CloudWatch agent config, AWS deployment guide |
 | IV | Docker images, containers, volumes, networking | Dockerfile, Compose, MySQL named volume and private network |
-| V | Swarm, orchestration, Nginx, scaling, ECS | Swarm stack, Nginx reverse proxy, ECS task definition |
+| V | Swarm, orchestration, Nginx, scaling | Swarm stack (`warehouse`), Nginx reverse proxy |
 | VI | Monitoring, metrics, logs, alarms | CloudWatch agent configuration and monitoring guide |
 
 ## 11. Limitations and Honest Implementation Status

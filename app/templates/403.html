@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Access Denied · Smart Warehouse{% endblock %}
+
+{% block content %}
+<section class="panel empty-state">
+  <h1>403 — Access Denied</h1>
+  <p class="muted" style="margin: 10px 0 18px;">Your current role (<strong>{{ current_user.role }}</strong>) does not allow this action.</p>
+  <a class="button primary" href="{{ url_for('main.dashboard') }}">Return to Dashboard</a>
+</section>
+{% endblock %}

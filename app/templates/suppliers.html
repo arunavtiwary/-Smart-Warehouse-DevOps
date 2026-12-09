@@ -5,15 +5,17 @@
 <div class="page-header">
   <div>
     <h1>Supplier Management</h1>
-    <p class="muted">Manage approved vendors and procurement contacts</p>
+    <p class="muted">Manage approved vendors linked to purchase orders</p>
   </div>
 </div>
 
+{% if current_user.can_write %}
 <section class="panel">
   <div class="panel-header">
     <h2>Add supplier</h2>
   </div>
   <form method="post" class="grid">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <div class="field">
       <label for="sup-name">Supplier name</label>
       <input id="sup-name" name="name" required placeholder="e.g. Apex Packaging Co.">
@@ -31,6 +33,7 @@
     </div>
   </form>
 </section>
+{% endif %}
 
 <section class="panel">
   <div class="panel-header">
@@ -48,6 +51,8 @@
           <th>Name</th>
           <th>Contact</th>
           <th>Email</th>
+          <th class="num">Orders</th>
+          {% if current_user.can_write %}<th class="num">Actions</th>{% endif %}
         </tr>
       </thead>
       <tbody>
@@ -62,6 +67,28 @@
               —
             {% endif %}
           </td>
+          <td class="num">{{ s.purchase_orders|length }}</td>
+          {% if current_user.can_write %}
+          <td>
+            <div class="actions-cell">
+              <button
+                type="button"
+                class="btn-secondary small"
+                data-edit-supplier
+                data-edit-url="{{ url_for('main.edit_supplier', sid=s.id) }}"
+                data-name="{{ s.name }}"
+                data-contact="{{ s.contact }}"
+                data-email="{{ s.email }}"
+              >Edit</button>
+              {% if current_user.is_admin %}
+              <form class="inline-form" method="post" action="{{ url_for('main.delete_supplier', sid=s.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="danger small">Delete</button>
+              </form>
+              {% endif %}
+            </div>
+          </td>
+          {% endif %}
         </tr>
         {% endfor %}
       </tbody>
@@ -73,4 +100,34 @@
   </div>
   {% endif %}
 </section>
+
+{% if current_user.can_write %}
+<div id="edit-supplier-modal" class="modal-backdrop" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="edit-supplier-title">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h2 id="edit-supplier-title">Edit supplier</h2>
+      <button type="button" class="modal-close" data-close-modal aria-label="Close">&times;</button>
+    </div>
+    <form id="edit-supplier-form" method="post" class="grid grid-2">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="field field-wide">
+        <label for="edit-sup-name">Supplier name</label>
+        <input id="edit-sup-name" name="name" required>
+      </div>
+      <div class="field">
+        <label for="edit-sup-contact">Contact</label>
+        <input id="edit-sup-contact" name="contact">
+      </div>
+      <div class="field">
+        <label for="edit-sup-email">Email</label>
+        <input id="edit-sup-email" name="email" type="email">
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn-secondary" data-close-modal>Cancel</button>
+        <button type="submit" class="primary">Save changes</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endif %}
 {% endblock %}
