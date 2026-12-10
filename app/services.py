@@ -145,3 +145,4 @@ class InventoryService:
         else:
             db.session.commit()
         return order
+    
