@@ -10,11 +10,8 @@ def smtp_configured():
     return bool((os.getenv("SMTP_HOST") or "").strip())
 
 
-def send_low_stock_alert(product, extra_recipients=None):
-    """Send a low-stock email alert if SMTP_HOST is configured.
-
-    Returns True if an email was sent, False when SMTP is not configured or fails.
-    """
+def _send_email(subject, body, extra_recipients=None):
+    """Send an email through the configured SMTP server (e.g. AWS SES SMTP)."""
     host = (os.getenv("SMTP_HOST") or "").strip()
     if not host:
         return False
@@ -38,15 +35,10 @@ def send_low_stock_alert(product, extra_recipients=None):
         return False
 
     msg = EmailMessage()
-    msg["Subject"] = f"[Smart Warehouse] Low Stock Alert: {product.name} ({product.sku})"
+    msg["Subject"] = subject
     msg["From"] = from_addr
     msg["To"] = ", ".join(recipients)
-    msg.set_content(
-        f"Low stock alert triggered for {product.name} (SKU: {product.sku}).\n"
-        f"Available quantity: {product.quantity}\n"
-        f"Minimum threshold: {product.min_stock}\n"
-        f"Please restock at your earliest convenience."
-    )
+    msg.set_content(body)
 
     try:
         with smtplib.SMTP(host, port, timeout=10) as server:
@@ -57,5 +49,29 @@ def send_low_stock_alert(product, extra_recipients=None):
             server.send_message(msg)
         return True
     except Exception as exc:
-        logger.warning("Low-stock email alert failed: %s", exc)
+        logger.warning("Alert email failed: %s", exc)
         return False
+
+
+def send_low_stock_alert(product, extra_recipients=None):
+    """Email a low-stock alert. Returns True if sent."""
+    return _send_email(
+        f"[Smart Warehouse] Low Stock Alert: {product.name} ({product.sku})",
+        f"Low stock alert triggered for {product.name} (SKU: {product.sku}).\n"
+        f"Available quantity: {product.quantity}\n"
+        f"Minimum threshold: {product.min_stock}\n"
+        f"Please restock at your earliest convenience.",
+        extra_recipients,
+    )
+
+
+def send_dispatch_blocked_alert(product, requested, extra_recipients=None):
+    """Email an alert when a dispatch (stock-out) is refused for lack of stock."""
+    return _send_email(
+        f"[Smart Warehouse] Dispatch blocked - low stock: {product.name} ({product.sku})",
+        f"A dispatch of {requested} units of {product.name} (SKU: {product.sku}) was refused.\n"
+        f"Available quantity: {product.quantity}\n"
+        f"Minimum threshold: {product.min_stock}\n"
+        f"Please restock this item.",
+        extra_recipients,
+    )

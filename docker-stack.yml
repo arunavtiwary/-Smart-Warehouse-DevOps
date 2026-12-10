@@ -26,6 +26,12 @@ services:
       timeout: 5s
       retries: 3
       start_period: 40s
+    logging:
+      driver: awslogs
+      options:
+        awslogs-region: us-east-1
+        awslogs-group: warehouse-backend
+        awslogs-create-group: "true"
     deploy:
       replicas: 3
       update_config:

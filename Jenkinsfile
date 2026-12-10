@@ -9,7 +9,7 @@ pipeline {
         IMAGE_NAME = "arunavtiwary/smart-warehouse"
         IMAGE_TAG  = "${BUILD_NUMBER}"
         EC2_USER   = "${EC2_USER ?: 'ubuntu'}"
-        EC2_HOST   = "${EC2_HOST ?: '54.145.36.212'}"
+        EC2_HOST   = "${EC2_HOST ?: '32.202.56.93'}"
     }
 
     stages {

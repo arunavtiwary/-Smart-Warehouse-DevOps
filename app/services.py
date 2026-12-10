@@ -1,6 +1,8 @@
+from flask import current_app
+
 from .extensions import db
 from .models import AuditLog, Product, StockTransaction, User
-from .notifications import send_low_stock_alert
+from .notifications import send_dispatch_blocked_alert, send_low_stock_alert
 
 
 class InventoryService:
@@ -22,6 +24,12 @@ class InventoryService:
         return entry
 
     @staticmethod
+    def _admin_emails(org_id):
+        if org_id is None:
+            return []
+        return [u.email for u in User.query.filter_by(organization_id=org_id, role="admin").all() if u.email]
+
+    @staticmethod
     def record_movement(
         product_id,
         movement_type,
@@ -41,6 +49,18 @@ class InventoryService:
         if organization_id is not None and product.organization_id not in (None, organization_id):
             raise ValueError("Product does not belong to your organization.")
         if movement_type == "OUT" and product.quantity < quantity:
+            current_app.logger.warning(
+                "LOW_STOCK_DISPATCH_BLOCKED sku=%s name=%s available=%s requested=%s",
+                product.sku,
+                product.name,
+                product.quantity,
+                quantity,
+            )
+            send_dispatch_blocked_alert(
+                product,
+                quantity,
+                extra_recipients=InventoryService._admin_emails(product.organization_id),
+            )
             raise ValueError("Insufficient stock for this stock-out.")
 
         org_id = organization_id if organization_id is not None else product.organization_id
